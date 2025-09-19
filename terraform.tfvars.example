@@ -1,0 +1,351 @@
+# terraform.tfvars.example
+# Example values for Terraform variables
+# Copy this file to terraform.tfvars and modify the values as needed
+
+# =============================================================================
+# NAMING STANDARDS
+# =============================================================================
+
+# Project name for resource naming
+project_name = "labeltool"
+
+# Environment (dev, test, staging, prod)
+environment = "dev"
+
+# Azure region for resources
+location = "East US"
+
+# Company prefix for resource naming
+company_prefix = "mumtaz"
+
+# Separator character for resource names (- or _)
+naming_separator = "-"
+
+# =============================================================================
+# RESOURCE GROUP
+# =============================================================================
+
+# Leave empty to use naming convention: {company_prefix}-{project_name}-{environment}-rg
+# resource_group_name = ""
+
+# =============================================================================
+# AKS CLUSTER CONFIGURATION
+# =============================================================================
+
+# Leave empty to use naming convention: {company_prefix}-{project_name}-{environment}-aks
+# aks_cluster_name = ""
+
+# Number of nodes in the AKS cluster
+aks_node_count = 2
+
+# VM size for AKS nodes
+aks_node_vm_size = "Standard_D2s_v3"
+
+# Kubernetes version for AKS cluster
+aks_kubernetes_version = "1.28.9"
+
+# Enable auto scaling for AKS node pool
+aks_enable_auto_scaling = true
+
+# Minimum number of nodes when auto scaling is enabled
+aks_min_count = 1
+
+# Maximum number of nodes when auto scaling is enabled
+aks_max_count = 5
+
+# Network plugin for AKS (azure or kubenet)
+aks_network_plugin = "azure"
+
+# Network policy for AKS
+aks_network_policy = "azure"
+
+# =============================================================================
+# POSTGRESQL FLEXIBLE SERVER CONFIGURATION
+# =============================================================================
+
+# Leave empty to use naming convention: {company_prefix}-{project_name}-{environment}-psql
+# postgres_server_name = ""
+
+# Administrator login for PostgreSQL server
+postgres_administrator_login = "psqladmin"
+
+# Administrator password for PostgreSQL server (use a strong password)
+postgres_administrator_password = "P@ssw0rd123!"
+
+# SKU name for PostgreSQL Flexible Server
+# Options: GP_Standard_D2s_v3, GP_Standard_D4s_v3, MO_Standard_E2s_v3, etc.
+postgres_sku_name = "GP_Standard_D2s_v3"
+
+# PostgreSQL version
+postgres_version = "14"
+
+# Storage size in MB for PostgreSQL server
+postgres_storage_mb = 32768
+
+# Backup retention period in days
+postgres_backup_retention_days = 7
+
+# Enable geo-redundant backup
+postgres_geo_redundant_backup_enabled = false
+
+# Enable high availability for PostgreSQL
+postgres_high_availability_enabled = false
+
+# Name of the PostgreSQL database to create
+postgres_database_name = "labeldb"
+
+# =============================================================================
+# REDIS CACHE CONFIGURATION
+# =============================================================================
+
+# Leave empty to use naming convention: {company_prefix}-{project_name}-{environment}-redis
+# redis_cache_name = ""
+
+# Redis cache capacity (0, 1, 2, 3, 4, 5, 6)
+redis_capacity = 1
+
+# Redis cache family (C for Basic/Standard, P for Premium)
+redis_family = "C"
+
+# Redis cache SKU name (Basic, Standard, Premium)
+redis_sku_name = "Standard"
+
+# Enable non-SSL port for Redis
+redis_non_ssl_port_enabled = false
+
+# Minimum TLS version for Redis
+redis_minimum_tls_version = "1.2"
+
+# =============================================================================
+# NETWORK CONFIGURATION
+# =============================================================================
+
+# Leave empty to use naming convention: {company_prefix}-{project_name}-{environment}-vnet
+# vnet_name = ""
+
+# Address space for the virtual network
+vnet_address_space = ["10.0.0.0/16"]
+
+# Name of the AKS subnet
+aks_subnet_name = "aks-subnet"
+
+# Address prefixes for AKS subnet
+aks_subnet_address_prefixes = ["10.0.1.0/24"]
+
+# Name of the PostgreSQL subnet
+postgres_subnet_name = "postgres-subnet"
+
+# Address prefixes for PostgreSQL subnet
+postgres_subnet_address_prefixes = ["10.0.2.0/24"]
+
+# =============================================================================
+# COMMON TAGS
+# =============================================================================
+
+common_tags = {
+  Project     = "labeltool"
+  Owner       = "DevOps Team"
+  Department  = "Engineering"
+  CostCenter  = "12345"
+  ManagedBy   = "terraform"
+  Purpose     = "ML Label Tool Infrastructure"
+}
+
+# =============================================================================
+# EXAMPLE NAMING PATTERNS
+# =============================================================================
+
+# With the above configuration, resources will be named as follows:
+# Resource Group: mumtaz-labeltool-dev-rg
+# AKS Cluster: mumtaz-labeltool-dev-aks
+# PostgreSQL Server: mumtaz-labeltool-dev-psql
+# Redis Cache: mumtaz-labeltool-dev-redis
+# Virtual Network: mumtaz-labeltool-dev-vnet
+# Key Vault: mumtaz-labeltool-dev-kv
+
+# =============================================================================
+# DIFFERENT ENVIRONMENT EXAMPLES
+# =============================================================================
+
+# For Production Environment:
+# environment = "prod"
+# aks_node_count = 3
+# aks_min_count = 2
+# aks_max_count = 10
+# postgres_high_availability_enabled = true
+# postgres_geo_redundant_backup_enabled = true
+# redis_sku_name = "Premium"
+# redis_capacity = 2
+
+# For Staging Environment:
+# environment = "staging"
+# aks_node_count = 2
+# aks_min_count = 1
+# aks_max_count = 5
+# postgres_high_availability_enabled = false
+# redis_sku_name = "Standard"
+# redis_capacity = 1
+
+# For Development Environment:
+# environment = "dev"
+# aks_node_count = 1
+# aks_min_count = 1
+# aks_max_count = 3
+# postgres_high_availability_enabled = false
+# redis_sku_name = "Basic"
+# redis_capacity = 0
+
+# =============================================================================
+# LABEL STUDIO ENTERPRISE CONFIGURATION
+# =============================================================================
+
+# Whether to deploy Label Studio Enterprise
+deploy_labelstudio = true
+
+# Basic configuration
+labelstudio_release_name = "label-studio"
+labelstudio_namespace = "label-studio"
+labelstudio_chart_version = "1.4.3"
+labelstudio_image_tag = "latest"
+
+# Ingress configuration
+labelstudio_ingress_enabled = true
+labelstudio_ingress_host = "labelstudio.yourdomain.com"
+labelstudio_ingress_path = "/"
+
+# Ingress annotations for different controllers
+# For NGINX Ingress Controller:
+labelstudio_ingress_annotations = {
+  "kubernetes.io/ingress.class"                = "nginx"
+  "nginx.ingress.kubernetes.io/rewrite-target" = "/"
+  "nginx.ingress.kubernetes.io/ssl-redirect"   = "false"
+}
+
+# For Azure Application Gateway (uncomment if using AGIC):
+# labelstudio_ingress_annotations = {
+#   "kubernetes.io/ingress.class" = "azure/application-gateway"
+#   "appgw.ingress.kubernetes.io/backend-path-prefix" = "/"
+# }
+
+# TLS configuration
+labelstudio_enable_tls = false
+labelstudio_tls_secret_name = "labelstudio-tls"
+
+# Application scaling
+labelstudio_app_replicas = 1
+
+# Application resources (adjust based on your needs)
+labelstudio_app_resources = {
+  requests = {
+    memory = "1024Mi"
+    cpu    = "1000m"
+  }
+  limits = {
+    memory = "6144Mi"
+    cpu    = "4000m"
+  }
+}
+
+# RQ Worker configuration (background job processing)
+labelstudio_rqworker_queues = {
+  high = {
+    replicas = 1
+  }
+  low = {
+    replicas = 1
+  }
+  default = {
+    replicas = 4
+  }
+  critical = {
+    replicas = 1
+  }
+}
+
+# RQ Worker resources
+labelstudio_rqworker_resources = {
+  requests = {
+    memory = "256Mi"
+    cpu    = "100m"
+  }
+  limits = {
+    memory = "1024Mi"
+    cpu    = "1000m"
+  }
+}
+
+# Database configuration
+labelstudio_postgres_ssl_mode = "require"
+labelstudio_redis_database = 0
+labelstudio_redis_ssl_enabled = true
+
+# Enterprise license and Docker registry credentials
+# IMPORTANT: You must obtain these from HumanSignal/Heartex
+labelstudio_enterprise_license = "YOUR_ENTERPRISE_LICENSE_KEY_OR_URL"
+labelstudio_docker_registry_username = "heartexlabs"
+labelstudio_docker_registry_password = "YOUR_DOCKER_REGISTRY_PASSWORD"
+
+# Security configuration
+labelstudio_ssrf_protection_enabled = true
+
+# Extra environment variables (optional)
+labelstudio_extra_environment_vars = {
+  # "CUSTOM_VAR" = "custom_value"
+}
+
+# Storage configuration
+labelstudio_storage_persistence_enabled = true
+labelstudio_storage_size = "10Gi"
+labelstudio_storage_class = "default"
+
+# =============================================================================
+# LABEL STUDIO ENTERPRISE PRODUCTION CONFIGURATION EXAMPLE
+# =============================================================================
+
+# For Production Environment with Label Studio:
+# environment = "prod"
+# 
+# # Infrastructure scaling
+# aks_node_count = 3
+# aks_min_count = 2
+# aks_max_count = 10
+# 
+# # Database scaling
+# postgres_high_availability_enabled = true
+# postgres_geo_redundant_backup_enabled = true
+# redis_sku_name = "Premium"
+# redis_capacity = 2
+# 
+# # Label Studio scaling
+# labelstudio_app_replicas = 3
+# labelstudio_rqworker_queues = {
+#   high = { replicas = 2 }
+#   low = { replicas = 2 }
+#   default = { replicas = 8 }
+#   critical = { replicas = 2 }
+# }
+# 
+# # Enhanced resources for production
+# labelstudio_app_resources = {
+#   requests = {
+#     memory = "2048Mi"
+#     cpu    = "2000m"
+#   }
+#   limits = {
+#     memory = "8192Mi"
+#     cpu    = "4000m"
+#   }
+# }
+# 
+# # Production storage
+# labelstudio_storage_size = "100Gi"
+# labelstudio_storage_class = "managed-premium"
+# 
+# # TLS configuration for production
+# labelstudio_enable_tls = true
+# labelstudio_ingress_host = "labelstudio.yourdomain.com"
+# labelstudio_ingress_annotations = {
+#   "kubernetes.io/ingress.class" = "nginx"
+#   "cert-manager.io/cluster-issuer" = "letsencrypt-prod"
+#   "nginx.ingress.kubernetes.io/ssl-redirect" = "true"
+# }

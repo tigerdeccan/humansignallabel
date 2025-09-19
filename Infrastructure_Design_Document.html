@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Label Studio Enterprise Infrastructure Design Document</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+        }
+        
+        .header {
+            text-align: center;
+            border-bottom: 3px solid #0078d4;
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #0078d4;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .header .subtitle {
+            color: #666;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+        
+        .document-info {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-left: 4px solid #0078d4;
+            margin-bottom: 30px;
+        }
+        
+        .document-info table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .document-info td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .document-info td:first-child {
+            font-weight: bold;
+            width: 150px;
+        }
+        
+        h1 {
+            color: #0078d4;
+            border-bottom: 2px solid #0078d4;
+            padding-bottom: 10px;
+            margin-top: 40px;
+        }
+        
+        h2 {
+            color: #106ebe;
+            margin-top: 30px;
+            border-bottom: 1px solid #e1e5e9;
+            padding-bottom: 5px;
+        }
+        
+        h3 {
+            color: #1f5f99;
+            margin-top: 25px;
+        }
+        
+        h4 {
+            color: #2d5aa0;
+            margin-top: 20px;
+        }
+        
+        .toc {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border: 1px solid #e1e5e9;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        
+        .toc h2 {
+            margin-top: 0;
+            color: #0078d4;
+        }
+        
+        .toc ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        .toc ul ul {
+            padding-left: 20px;
+        }
+        
+        .toc a {
+            color: #0078d4;
+            text-decoration: none;
+        }
+        
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        
+        .architecture-diagram {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border: 1px solid #e1e5e9;
+            border-radius: 5px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            white-space: pre;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: #0078d4;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        .code-block {
+            background-color: #f8f9fa;
+            border: 1px solid #e1e5e9;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+        }
+        
+        .highlight-box {
+            background-color: #e7f3ff;
+            border-left: 4px solid #0078d4;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .warning-box {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .success-box {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .phase-box {
+            background-color: #f8f9fa;
+            border: 2px solid #0078d4;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .phase-box h4 {
+            color: #0078d4;
+            margin-top: 0;
+        }
+        
+        ul.checklist {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        ul.checklist li {
+            padding: 5px 0;
+        }
+        
+        ul.checklist li::before {
+            content: "☐ ";
+            color: #0078d4;
+            margin-right: 8px;
+        }
+        
+        .status-completed::before {
+            content: "✅ ";
+        }
+        
+        .status-in-progress::before {
+            content: "🔄 ";
+        }
+        
+        .page-break {
+            page-break-before: always;
+        }
+        
+        @media print {
+            body {
+                max-width: none;
+                margin: 0;
+                padding: 15px;
+            }
+            
+            .header {
+                page-break-after: avoid;
+            }
+            
+            h1, h2, h3, h4 {
+                page-break-after: avoid;
+            }
+            
+            table {
+                page-break-inside: avoid;
+            }
+            
+            .architecture-diagram, .code-block {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Label Studio Enterprise Infrastructure Design Document</h1>
+        <div class="subtitle">Comprehensive Azure Cloud Infrastructure Architecture</div>
+    </div>
+    
+    <div class="document-info">
+        <table>
+            <tr><td>Document Version</td><td>1.0</td></tr>
+            <tr><td>Creation Date</td><td>September 18, 2025</td></tr>
+            <tr><td>Author</td><td>Infrastructure Team</td></tr>
+            <tr><td>Classification</td><td>Internal</td></tr>
+            <tr><td>Project</td><td>Label Studio Enterprise Deployment</td></tr>
+            <tr><td>Platform</td><td>Microsoft Azure</td></tr>
+        </table>
+    </div>
+    
+    <div class="toc">
+        <h2>Table of Contents</h2>
+        <ul>
+            <li><a href="#executive-summary">1. Executive Summary</a></li>
+            <li><a href="#architecture-overview">2. Architecture Overview</a></li>
+            <li><a href="#infrastructure-components">3. Infrastructure Components</a>
+                <ul>
+                    <li><a href="#compute-layer">3.1 Compute Layer</a></li>
+                    <li><a href="#data-layer">3.2 Data Layer</a></li>
+                    <li><a href="#security-layer">3.3 Security Layer</a></li>
+                    <li><a href="#network-layer">3.4 Network Layer</a></li>
+                </ul>
+            </li>
+            <li><a href="#network-design">4. Network Design</a></li>
+            <li><a href="#security-framework">5. Security Framework</a></li>
+            <li><a href="#monitoring-operations">6. Monitoring and Operations</a></li>
+            <li><a href="#deployment-strategy">7. Deployment Strategy</a></li>
+            <li><a href="#cost-optimization">8. Cost Optimization</a></li>
+            <li><a href="#implementation-timeline">9. Implementation Timeline</a></li>
+            <li><a href="#technical-specifications">10. Technical Specifications</a></li>
+        </ul>
+    </div>
+    
+    <h1 id="executive-summary">1. Executive Summary</h1>
+    
+    <div class="highlight-box">
+        <h3>Project Overview</h3>
+        <p>This document outlines the infrastructure design for deploying <strong>Label Studio Enterprise</strong>, a machine learning data labeling platform, on Microsoft Azure using Infrastructure as Code (IaC) with Terraform. The solution provides a scalable, secure, and production-ready environment for ML data annotation workflows.</p>
+    </div>
+    
+    <h3>Business Objectives</h3>
+    <ul>
+        <li><strong>Scalability:</strong> Support growing data labeling requirements with auto-scaling capabilities</li>
+        <li><strong>Security:</strong> Implement enterprise-grade security controls and private networking</li>
+        <li><strong>Reliability:</strong> Ensure high availability and disaster recovery capabilities</li>
+        <li><strong>Cost Efficiency:</strong> Optimize resource utilization and implement cost controls</li>
+        <li><strong>Compliance:</strong> Meet enterprise governance and compliance requirements</li>
+    </ul>
+    
+    <h3>Key Benefits</h3>
+    <ul>
+        <li><strong>Automated Infrastructure:</strong> Complete Infrastructure as Code implementation</li>
+        <li><strong>Enterprise Security:</strong> Private networking, encryption, and access controls</li>
+        <li><strong>High Availability:</strong> Multi-zone deployment with automatic failover</li>
+        <li><strong>Monitoring:</strong> Comprehensive observability and alerting</li>
+        <li><strong>Maintainability:</strong> Modular design with separation of concerns</li>
+    </ul>
+    
+    <div class="page-break"></div>
+    
+    <h1 id="architecture-overview">2. Architecture Overview</h1>
+    
+    <h2>High-Level Architecture</h2>
+    
+    <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────────────┐
+│                           Azure Subscription                            │
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────────┐ │
+│  │                      Resource Group                                 │ │
+│  │                   mumtaz-labeltool-dev-rg                          │ │
+│  │                                                                     │ │
+│  │  ┌─────────────────┐  ┌─────────────────────────────────────────────┐ │ │
+│  │  │   Azure Key     │  │           Virtual Network                  │ │ │
+│  │  │     Vault       │  │         10.0.0.0/16                       │ │ │
+│  │  │                 │  │                                             │ │ │
+│  │  │ • DB Secrets    │  │  ┌─────────────────┐ ┌─────────────────────┐ │ │ │
+│  │  │ • Redis Keys    │  │  │   AKS Subnet    │ │   PostgreSQL       │ │ │ │
+│  │  │ • Certificates  │  │  │   10.0.1.0/24   │ │   Subnet           │ │ │ │
+│  │  └─────────────────┘  │  │                 │ │   10.0.2.0/24      │ │ │ │
+│  │                       │  │ • System Nodes  │ │                     │ │ │ │
+│  │                       │  │ • User Pods     │ │ • Delegated Subnet  │ │ │ │
+│  │                       │  │ • Label Studio  │ │ • Private DNS       │ │ │ │
+│  │                       │  └─────────────────┘ └─────────────────────┘ │ │ │
+│  │                       └─────────────────────────────────────────────┘ │ │
+│  │                                                                     │ │
+│  │  ┌─────────────────────────────────────────────────────────────────┐ │ │
+│  │  │                 AKS Cluster                                     │ │ │
+│  │  │           mumtaz-labeltool-dev-aks                             │ │ │
+│  │  │                                                                 │ │ │
+│  │  │  ┌─────────────────┐  ┌─────────────────┐                     │ │ │
+│  │  │  │ System Nodepool │  │ Label Studio    │                     │ │ │
+│  │  │  │                 │  │   Namespace     │                     │ │ │
+│  │  │  │ • 1-5 Nodes     │  │                 │                     │ │ │
+│  │  │  │ • Auto-scaling  │  │ • App Pods      │                     │ │ │
+│  │  │  │ • Standard_D2s  │  │ • RQ Workers    │                     │ │ │
+│  │  │  │ • Azure CNI     │  │ • Ingress       │                     │ │ │
+│  │  │  └─────────────────┘  └─────────────────┘                     │ │ │
+│  │  └─────────────────────────────────────────────────────────────────┘ │ │
+│  │                                                                     │ │
+│  │  ┌─────────────────┐  ┌─────────────────┐  ┌─────────────────────┐ │ │
+│  │  │   PostgreSQL    │  │   Redis Cache   │  │   Log Analytics     │ │ │
+│  │  │ Flexible Server │  │                 │  │     Workspace       │ │ │
+│  │  │                 │  │ • Standard SKU  │  │                     │ │ │
+│  │  │ • GP_Standard_D2│  │ • SSL/TLS       │  │ • Container Logs    │ │ │
+│  │  │ • Private DNS   │  │ • 1GB Cache     │  │ • Metrics           │ │ │
+│  │  │ • Zone 1        │  │ • Persistence   │  │ • Alerts            │ │ │
+│  │  │ • SSL Required  │  └─────────────────┘  │ • 30 day retention  │ │ │
+│  │  └─────────────────┘                       └─────────────────────┘ │ │
+│  └─────────────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────────────┘
+    </div>
+    
+    <div class="page-break"></div>
+    
+    <h1 id="infrastructure-components">3. Infrastructure Components</h1>
+    
+    <h2 id="compute-layer">3.1 Compute Layer</h2>
+    
+    <div class="highlight-box">
+        <h3>Azure Kubernetes Service (AKS)</h3>
+        <table>
+            <tr><th>Attribute</th><th>Value</th></tr>
+            <tr><td>Service Name</td><td>mumtaz-labeltool-dev-aks</td></tr>
+            <tr><td>Kubernetes Version</td><td>1.31.1</td></tr>
+            <tr><td>VM Size</td><td>Standard_D2s_v3 (2 vCPUs, 8GB RAM)</td></tr>
+            <tr><td>Initial Node Count</td><td>2</td></tr>
+            <tr><td>Auto-scaling Range</td><td>1-5 nodes</td></tr>
+            <tr><td>Network Plugin</td><td>Azure CNI</td></tr>
+            <tr><td>Network Policy</td><td>Azure Network Policy</td></tr>
+        </table>
+    </div>
+    
+    <h2 id="data-layer">3.2 Data Layer</h2>
+    
+    <h3>PostgreSQL Flexible Server</h3>
+    <table>
+        <tr><th>Attribute</th><th>Value</th></tr>
+        <tr><td>Service Name</td><td>mumtaz-labeltool-dev-psql</td></tr>
+        <tr><td>Version</td><td>PostgreSQL 14</td></tr>
+        <tr><td>SKU</td><td>GP_Standard_D2s_v3 (2 vCPUs, 8GB RAM)</td></tr>
+        <tr><td>Storage</td><td>32GB with auto-grow disabled</td></tr>
+        <tr><td>Backup Retention</td><td>7 days, locally redundant</td></tr>
+        <tr><td>Network</td><td>Private endpoint with delegated subnet</td></tr>
+        <tr><td>SSL</td><td>Required for all connections</td></tr>
+        <tr><td>Availability Zone</td><td>Zone 1</td></tr>
+    </table>
+    
+    <h3>Redis Cache</h3>
+    <table>
+        <tr><th>Attribute</th><th>Value</th></tr>
+        <tr><td>Service Name</td><td>mumtaz-labeltool-dev-redis</td></tr>
+        <tr><td>SKU</td><td>Standard C1 (1GB cache)</td></tr>
+        <tr><td>Family</td><td>C (Basic/Standard)</td></tr>
+        <tr><td>TLS Version</td><td>1.2 minimum</td></tr>
+        <tr><td>SSL Port</td><td>6380</td></tr>
+        <tr><td>Non-SSL Port</td><td>Disabled</td></tr>
+    </table>
+    
+    <h2 id="security-layer">3.3 Security Layer</h2>
+    
+    <div class="success-box">
+        <h3>Azure Key Vault</h3>
+        <ul>
+            <li><strong>Service Name:</strong> mumtazki7717kv</li>
+            <li><strong>SKU:</strong> Standard</li>
+            <li><strong>Soft Delete:</strong> 7-day retention</li>
+            <li><strong>Network Access:</strong> Public with access policies</li>
+            <li><strong>Stored Secrets:</strong> PostgreSQL and Redis connection strings, Label Studio configuration</li>
+        </ul>
+    </div>
+    
+    <h2 id="network-layer">3.4 Network Layer</h2>
+    
+    <h3>Virtual Network Configuration</h3>
+    <table>
+        <tr><th>Component</th><th>Configuration</th></tr>
+        <tr><td>Network Name</td><td>mumtaz-labeltool-dev-vnet</td></tr>
+        <tr><td>Address Space</td><td>10.0.0.0/16</td></tr>
+        <tr><td>AKS Subnet</td><td>10.0.1.0/24</td></tr>
+        <tr><td>PostgreSQL Subnet</td><td>10.0.2.0/24 (delegated)</td></tr>
+        <tr><td>DNS Servers</td><td>Azure-provided</td></tr>
+    </table>
+    
+    <div class="page-break"></div>
+    
+    <h1 id="network-design">4. Network Design</h1>
+    
+    <h2>Network Topology</h2>
+    
+    <div class="architecture-diagram">
+Internet
+    │
+    ├─── AKS Load Balancer (Public)
+    │         │
+    │    ┌────▼────────────────────────────┐
+    │    │        AKS Subnet               │
+    │    │       10.0.1.0/24               │
+    │    │                                 │
+    │    │  ┌─────────┐  ┌─────────────┐   │
+    │    │  │ System  │  │ Label Studio│   │
+    │    │  │ Pods    │  │    Pods     │   │
+    │    │  └─────────┘  └─────────────┘   │
+    │    └─────────────────┬───────────────┘
+    │                      │
+    │                      │ Private Communication
+    │                      │
+    └────────────────┐     ▼
+                     │  ┌──────────────────────────┐
+                     │  │   PostgreSQL Subnet     │
+                     │  │     10.0.2.0/24         │
+                     │  │                          │
+                     │  │  ┌─────────────────────┐ │
+                     │  │  │ PostgreSQL Flexible │ │
+                     │  │  │      Server         │ │
+                     │  │  │   (Private Only)    │ │
+                     │  │  └─────────────────────┘ │
+                     │  └──────────────────────────┘
+                     │
+                     ▼
+               ┌─────────────────┐
+               │   Redis Cache   │
+               │  (Public with   │
+               │ Authentication) │
+               └─────────────────┘
+    </div>
+    
+    <h2>Connectivity Matrix</h2>
+    <table>
+        <tr>
+            <th>Source</th>
+            <th>Destination</th>
+            <th>Protocol</th>
+            <th>Port</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td>Internet</td>
+            <td>AKS Load Balancer</td>
+            <td>HTTPS</td>
+            <td>443</td>
+            <td>User access to Label Studio</td>
+        </tr>
+        <tr>
+            <td>Internet</td>
+            <td>AKS Load Balancer</td>
+            <td>HTTP</td>
+            <td>80</td>
+            <td>HTTP redirect to HTTPS</td>
+        </tr>
+        <tr>
+            <td>AKS Pods</td>
+            <td>PostgreSQL</td>
+            <td>TCP</td>
+            <td>5432</td>
+            <td>Database connections</td>
+        </tr>
+        <tr>
+            <td>AKS Pods</td>
+            <td>Redis</td>
+            <td>TCP</td>
+            <td>6380</td>
+            <td>Cache connections (SSL)</td>
+        </tr>
+        <tr>
+            <td>AKS Pods</td>
+            <td>Key Vault</td>
+            <td>HTTPS</td>
+            <td>443</td>
+            <td>Secret retrieval</td>
+        </tr>
+    </table>
+    
+    <div class="page-break"></div>
+    
+    <h1 id="security-framework">5. Security Framework</h1>
+    
+    <div class="warning-box">
+        <h3>Security by Design</h3>
+        <p>The infrastructure implements multiple layers of security controls including network isolation, encryption, access management, and monitoring. All components follow Azure security best practices and enterprise security standards.</p>
+    </div>
+    
+    <h2>Security Controls Matrix</h2>
+    <table>
+        <tr>
+            <th>Control Area</th>
+            <th>Implementation</th>
+            <th>Status</th>
+        </tr>
+        <tr>
+            <td>Authentication</td>
+            <td>Azure AD + RBAC</td>
+            <td class="status-completed">✅ Implemented</td>
+        </tr>
+        <tr>
+            <td>Authorization</td>
+            <td>Kubernetes RBAC</td>
+            <td class="status-completed">✅ Implemented</td>
+        </tr>
+        <tr>
+            <td>Network Security</td>
+            <td>NSGs + Private Endpoints</td>
+            <td class="status-completed">✅ Implemented</td>
+        </tr>
+        <tr>
+            <td>Data Encryption</td>
+            <td>TLS + Azure-managed keys</td>
+            <td class="status-completed">✅ Implemented</td>
+        </tr>
+        <tr>
+            <td>Secret Management</td>
+            <td>Azure Key Vault</td>
+            <td class="status-completed">✅ Implemented</td>
+        </tr>
+        <tr>
+            <td>Image Security</td>
+            <td>Registry scanning</td>
+            <td class="status-in-progress">🔄 Recommended</td>
+        </tr>
+        <tr>
+            <td>Audit Logging</td>
+            <td>Azure Monitor</td>
+            <td class="status-completed">✅ Implemented</td>
+        </tr>
+    </table>
+    
+    <div class="page-break"></div>
+    
+    <h1 id="monitoring-operations">6. Monitoring and Operations</h1>
+    
+    <h2>Observability Stack</h2>
+    
+    <div class="highlight-box">
+        <h3>Azure Monitor Integration</h3>
+        <ul>
+            <li><strong>Log Analytics Workspace:</strong> mumtaz-labeltool-dev-aks-law</li>
+            <li><strong>Retention:</strong> 30 days</li>
+            <li><strong>Data Sources:</strong> Container logs, AKS metrics, application performance data</li>
+        </ul>
+    </div>
+    
+    <h2>Monitoring Capabilities</h2>
+    
+    <h3>Infrastructure Monitoring</h3>
+    <ul>
+        <li>AKS cluster health and performance</li>
+        <li>Node resource utilization</li>
+        <li>Network performance metrics</li>
+        <li>Storage performance and capacity</li>
+    </ul>
+    
+    <h3>Application Monitoring</h3>
+    <ul>
+        <li>Label Studio application metrics</li>
+        <li>PostgreSQL performance metrics</li>
+        <li>Redis cache hit rates and performance</li>
+        <li>Custom application metrics</li>
+    </ul>
+    
+    <h3>Security Monitoring</h3>
+    <ul>
+        <li>Failed authentication attempts</li>
+        <li>Unusual network traffic patterns</li>
+        <li>Resource access anomalies</li>
+        <li>Security policy violations</li>
+    </ul>
+    
+    <div class="page-break"></div>
+    
+    <h1 id="deployment-strategy">7. Deployment Strategy</h1>
+    
+    <h2>Infrastructure as Code</h2>
+    
+    <div class="code-block">
+Terraform Module Structure:
+labeltool/
+├── main.tf                 # Root module orchestration
+├── variables.tf            # Input variables
+├── outputs.tf              # Output values
+├── versions.tf             # Provider configurations
+├── terraform.tfvars        # Environment-specific values
+└── modules/
+    ├── aks/                # AKS cluster module
+    ├── networking/         # VNet and subnets module
+    ├── postgresql/         # PostgreSQL Flexible Server module
+    ├── redis/              # Redis Cache module
+    ├── keyvault/           # Azure Key Vault module
+    └── labelstudio/        # Label Studio Helm deployment
+    </div>
+    
+    <h2>Deployment Phases</h2>
+    
+    <div class="phase-box">
+        <h4>Phase 1: Core Infrastructure</h4>
+        <ul class="checklist">
+            <li>Resource Group</li>
+            <li>Networking (VNet, subnets, security groups)</li>
+            <li>Key Vault</li>
+        </ul>
+    </div>
+    
+    <div class="phase-box">
+        <h4>Phase 2: Data Services</h4>
+        <ul class="checklist">
+            <li>PostgreSQL Flexible Server</li>
+            <li>Redis Cache</li>
+            <li>Private DNS</li>
+        </ul>
+    </div>
+    
+    <div class="phase-box">
+        <h4>Phase 3: Compute Platform</h4>
+        <ul class="checklist">
+            <li>AKS Cluster</li>
+            <li>Log Analytics</li>
+            <li>RBAC Configuration</li>
+        </ul>
+    </div>
+    
+    <div class="phase-box">
+        <h4>Phase 4: Application Layer</h4>
+        <ul class="checklist">
+            <li>Helm Charts</li>
+            <li>Ingress Configuration</li>
+            <li>Application Monitoring</li>
+        </ul>
+    </div>
+    
+    <div class="page-break"></div>
+    
+    <h1 id="cost-optimization">8. Cost Optimization</h1>
+    
+    <h2>Monthly Cost Estimates</h2>
+    
+    <h3>Development Environment</h3>
+    <table>
+        <tr>
+            <th>Service</th>
+            <th>Configuration</th>
+            <th>Monthly Cost (USD)</th>
+        </tr>
+        <tr>
+            <td>AKS Cluster</td>
+            <td>2 nodes Standard_D2s_v3</td>
+            <td>$150</td>
+        </tr>
+        <tr>
+            <td>PostgreSQL</td>
+            <td>GP_Standard_D2s_v3</td>
+            <td>$120</td>
+        </tr>
+        <tr>
+            <td>Redis Cache</td>
+            <td>Standard C1</td>
+            <td>$80</td>
+        </tr>
+        <tr>
+            <td>Log Analytics</td>
+            <td>30-day retention</td>
+            <td>$40</td>
+        </tr>
+        <tr>
+            <td>Key Vault</td>
+            <td>Standard tier</td>
+            <td>$5</td>
+        </tr>
+        <tr>
+            <td>Virtual Network</td>
+            <td>Standard pricing</td>
+            <td>$10</td>
+        </tr>
+        <tr>
+            <td><strong>Total Estimated</strong></td>
+            <td></td>
+            <td><strong>$405</strong></td>
+        </tr>
+    </table>
+    
+    <h3>Production Environment (Scaled)</h3>
+    <table>
+        <tr>
+            <th>Service</th>
+            <th>Configuration</th>
+            <th>Monthly Cost (USD)</th>
+        </tr>
+        <tr>
+            <td>AKS Cluster</td>
+            <td>3-10 nodes Standard_D4s_v3</td>
+            <td>$800-2000</td>
+        </tr>
+        <tr>
+            <td>PostgreSQL</td>
+            <td>GP_Standard_D4s_v3 + HA</td>
+            <td>$400</td>
+        </tr>
+        <tr>
+            <td>Redis Cache</td>
+            <td>Premium P1</td>
+            <td>$250</td>
+        </tr>
+        <tr>
+            <td>Log Analytics</td>
+            <td>90-day retention</td>
+            <td>$120</td>
+        </tr>
+        <tr>
+            <td>Key Vault</td>
+            <td>Standard tier</td>
+            <td>$10</td>
+        </tr>
+        <tr>
+            <td>Virtual Network</td>
+            <td>Standard pricing</td>
+            <td>$20</td>
+        </tr>
+        <tr>
+            <td><strong>Total Estimated</strong></td>
+            <td></td>
+            <td><strong>$1,600-2,800</strong></td>
+        </tr>
+    </table>
+    
+    <div class="page-break"></div>
+    
+    <h1 id="implementation-timeline">9. Implementation Timeline</h1>
+    
+    <h2>Project Phases</h2>
+    
+    <div class="phase-box">
+        <h4>Phase 1: Foundation (Week 1-2)</h4>
+        <p><strong>Objectives:</strong> Establish core infrastructure and security framework</p>
+        <ul class="checklist">
+            <li>Azure subscription setup and permissions</li>
+            <li>Terraform backend configuration</li>
+            <li>Resource group and networking deployment</li>
+            <li>Key Vault deployment and access policies</li>
+            <li>Security baseline implementation</li>
+        </ul>
+        <p><strong>Success Criteria:</strong> Virtual network deployed, security groups configured, Key Vault operational</p>
+    </div>
+    
+    <div class="phase-box">
+        <h4>Phase 2: Data Services (Week 3)</h4>
+        <p><strong>Objectives:</strong> Deploy and configure database and cache services</p>
+        <ul class="checklist">
+            <li>PostgreSQL Flexible Server deployment</li>
+            <li>Database configuration and security</li>
+            <li>Redis Cache deployment</li>
+            <li>Private DNS configuration</li>
+            <li>Connection testing and validation</li>
+        </ul>
+        <p><strong>Success Criteria:</strong> Database accessible from VNet, SSL connections working, Redis operational</p>
+    </div>
+    
+    <div class="phase-box">
+        <h4>Phase 3: Kubernetes Platform (Week 4)</h4>
+        <p><strong>Objectives:</strong> Deploy and configure AKS cluster</p>
+        <ul class="checklist">
+            <li>AKS cluster deployment</li>
+            <li>Node pool configuration</li>
+            <li>RBAC and access control setup</li>
+            <li>Log Analytics integration</li>
+            <li>Network policy implementation</li>
+        </ul>
+        <p><strong>Success Criteria:</strong> Cluster healthy, auto-scaling functional, monitoring data flowing</p>
+    </div>
+    
+    <div class="phase-box">
+        <h4>Phase 4: Application Deployment (Week 5-6)</h4>
+        <p><strong>Objectives:</strong> Deploy Label Studio Enterprise application</p>
+        <ul class="checklist">
+            <li>Helm chart customization</li>
+            <li>Application deployment</li>
+            <li>Ingress configuration</li>
+            <li>SSL certificate setup</li>
+            <li>Application testing and validation</li>
+        </ul>
+        <p><strong>Success Criteria:</strong> Application accessible externally, database and cache integration working</p>
+    </div>
+    
+    <div class="phase-box">
+        <h4>Phase 5: Production Readiness (Week 7-8)</h4>
+        <p><strong>Objectives:</strong> Prepare for production deployment</p>
+        <ul class="checklist">
+            <li>Disaster recovery testing</li>
+            <li>Performance optimization</li>
+            <li>Security hardening</li>
+            <li>Documentation completion</li>
+            <li>User training</li>
+        </ul>
+        <p><strong>Success Criteria:</strong> RTO/RPO objectives met, performance benchmarks achieved, team trained</p>
+    </div>
+    
+    <div class="page-break"></div>
+    
+    <h1 id="technical-specifications">10. Technical Specifications</h1>
+    
+    <h2>Infrastructure Specifications</h2>
+    
+    <div class="code-block">
+AKS Cluster Configuration:
+  Name: mumtaz-labeltool-dev-aks
+  Kubernetes Version: 1.31.1
+  Node Pool:
+    VM Size: Standard_D2s_v3
+    CPU Cores: 2
+    Memory: 8GB
+    OS Disk: 100GB Managed Premium SSD
+    Auto-scaling: 1-5 nodes
+  Network:
+    Plugin: Azure CNI
+    Policy: Azure Network Policy
+    Service CIDR: 172.16.0.0/16
+    DNS Service IP: 172.16.0.10
+    </div>
+    
+    <div class="code-block">
+PostgreSQL Configuration:
+  Name: mumtaz-labeltool-dev-psql
+  Version: PostgreSQL 14
+  SKU: GP_Standard_D2s_v3
+  CPU Cores: 2
+  Memory: 8GB
+  Storage: 32GB
+  Backup Retention: 7 days
+  SSL Enforcement: Required
+  Network: Private access only
+    </div>
+    
+    <div class="code-block">
+Redis Configuration:
+  Name: mumtaz-labeltool-dev-redis
+  SKU: Standard C1
+  Memory: 1GB
+  SSL Port: 6380
+  Non-SSL Port: Disabled
+  TLS Version: 1.2 minimum
+    </div>
+    
+    <h2>Application Specifications</h2>
+    
+    <div class="code-block">
+Label Studio Enterprise:
+  Namespace: label-studio
+  Image: heartexlabs/label-studio-enterprise
+  Replicas:
+    App: 1
+    Workers:
+      High Priority: 1
+      Low Priority: 1
+      Default: 4
+      Critical: 1
+  Resources:
+    App:
+      CPU Request: 1000m
+      Memory Request: 1024Mi
+      CPU Limit: 4000m
+      Memory Limit: 6144Mi
+    Workers:
+      CPU Request: 100m
+      Memory Request: 256Mi
+      CPU Limit: 1000m
+      Memory Limit: 1024Mi
+    </div>
+    
+    <h2>Integration Specifications</h2>
+    
+    <table>
+        <tr>
+            <th>Component</th>
+            <th>Configuration</th>
+            <th>Details</th>
+        </tr>
+        <tr>
+            <td>Database Connection</td>
+            <td>PostgreSQL</td>
+            <td>SSL required, connection pooling 5-20 connections</td>
+        </tr>
+        <tr>
+            <td>Cache Connection</td>
+            <td>Redis</td>
+            <td>SSL enabled, max 50 connections</td>
+        </tr>
+        <tr>
+            <td>Secret Management</td>
+            <td>Azure Key Vault</td>
+            <td>Managed identity access, soft delete enabled</td>
+        </tr>
+        <tr>
+            <td>Monitoring</td>
+            <td>Azure Monitor</td>
+            <td>30-day retention, container insights enabled</td>
+        </tr>
+    </table>
+    
+    <div class="page-break"></div>
+    
+    <div class="highlight-box">
+        <h2>Document Summary</h2>
+        <p>This infrastructure design document provides a comprehensive blueprint for deploying Label Studio Enterprise on Microsoft Azure. The solution leverages Infrastructure as Code principles with Terraform, implements enterprise-grade security controls, and provides scalable, cost-effective infrastructure for machine learning data labeling workflows.</p>
+        
+        <h3>Key Deliverables:</h3>
+        <ul>
+            <li>✅ Complete infrastructure architecture design</li>
+            <li>✅ Detailed component specifications</li>
+            <li>✅ Security framework and controls</li>
+            <li>✅ Monitoring and operations strategy</li>
+            <li>✅ Implementation timeline and phases</li>
+            <li>✅ Cost optimization recommendations</li>
+            <li>✅ Technical specifications and configurations</li>
+        </ul>
+        
+        <p><strong>Next Steps:</strong> Begin Phase 1 implementation with core infrastructure deployment following the outlined timeline and validation criteria.</p>
+    </div>
+    
+    <div class="document-info" style="margin-top: 40px;">
+        <h3>Document Approval</h3>
+        <table>
+            <tr>
+                <th>Role</th>
+                <th>Name</th>
+                <th>Date</th>
+            </tr>
+            <tr>
+                <td>Solution Architect</td>
+                <td>[Name]</td>
+                <td>[Date]</td>
+            </tr>
+            <tr>
+                <td>Security Architect</td>
+                <td>[Name]</td>
+                <td>[Date]</td>
+            </tr>
+            <tr>
+                <td>Infrastructure Lead</td>
+                <td>[Name]</td>
+                <td>[Date]</td>
+            </tr>
+            <tr>
+                <td>Project Manager</td>
+                <td>[Name]</td>
+                <td>[Date]</td>
+            </tr>
+        </table>
+    </div>
+    
+    <footer style="text-align: center; margin-top: 50px; padding-top: 20px; border-top: 1px solid #ddd; color: #666;">
+        <p><strong>Label Studio Enterprise Infrastructure Design Document v1.0</strong></p>
+        <p>© 2025 Infrastructure Team - Confidential and Proprietary</p>
+    </footer>
+
+</body>
+</html>

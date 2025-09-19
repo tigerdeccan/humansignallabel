@@ -1,0 +1,100 @@
+
+module "labelstudio" {
+  source = "./modules/labelstudio"
+  
+  count = var.deploy_labelstudio ? 1 : 0
+
+  resource_group_name = azurerm_resource_group.main.name
+  location           = azurerm_resource_group.main.location
+  aks_cluster_name   = module.aks.cluster_name
+
+  # Release configuration
+  release_name  = var.labelstudio_release_name
+  namespace     = var.labelstudio_namespace
+  chart_version = var.labelstudio_chart_version
+  image_tag     = var.labelstudio_image_tag
+
+  # Ingress configuration
+  ingress_enabled     = var.labelstudio_ingress_enabled
+  ingress_host        = var.labelstudio_ingress_host
+  ingress_path        = var.labelstudio_ingress_path
+  ingress_annotations = var.labelstudio_ingress_annotations
+  enable_tls          = var.labelstudio_enable_tls
+  tls_secret_name     = var.labelstudio_tls_secret_name
+
+  # Application scaling
+  app_replicas      = var.labelstudio_app_replicas
+  app_resources     = var.labelstudio_app_resources
+  rqworker_queues   = var.labelstudio_rqworker_queues
+  rqworker_resources = var.labelstudio_rqworker_resources
+
+  # Database configuration
+  postgres_host     = module.postgresql.server_fqdn
+  postgres_port     = 5432
+  postgres_database = module.postgresql.database_name
+  postgres_username = module.postgresql.administrator_login
+  postgres_password = var.postgres_administrator_password
+  postgres_ssl_mode = var.labelstudio_postgres_ssl_mode
+
+  # Redis configuration
+  redis_host        = module.redis.hostname
+  redis_port        = module.redis.ssl_port
+  redis_password    = module.redis.primary_access_key
+  redis_database    = var.labelstudio_redis_database
+  redis_ssl_enabled = var.labelstudio_redis_ssl_enabled
+
+  # Enterprise license and registry
+  enterprise_license        = var.labelstudio_enterprise_license
+  docker_registry_username  = var.labelstudio_docker_registry_username
+  docker_registry_password  = var.labelstudio_docker_registry_password
+
+  # Security configuration
+  ssrf_protection_enabled  = var.labelstudio_ssrf_protection_enabled
+  extra_environment_vars   = var.labelstudio_extra_environment_vars
+  extra_environment_secrets = var.labelstudio_extra_environment_secrets
+
+  # Storage configuration
+  storage_persistence_enabled = var.labelstudio_storage_persistence_enabled
+  storage_size                = var.labelstudio_storage_size
+  storage_class               = var.labelstudio_storage_class
+
+  tags = local.common_tags
+
+  depends_on = [module.aks, module.postgresql, module.redis, module.keyvault]
+}
+
+
+
+
+
+output "labelstudio_deployment_info" {
+  description = "Label Studio Enterprise deployment information"
+  value = var.deploy_labelstudio ? {
+    enabled           = true
+    release_name      = module.labelstudio[0].helm_release_name
+    namespace         = module.labelstudio[0].helm_release_namespace
+    ingress_url       = module.labelstudio[0].ingress_url
+    app_replicas      = module.labelstudio[0].app_replicas
+    rqworker_config   = module.labelstudio[0].rqworker_config
+    kubectl_commands  = module.labelstudio[0].kubectl_commands
+    helm_commands     = module.labelstudio[0].helm_commands
+  } : {
+    enabled = false
+    message = "Label Studio Enterprise deployment is disabled. Set deploy_labelstudio = true to enable."
+  }
+}
+
+output "labelstudio_url" {
+  description = "URL to access Label Studio Enterprise"
+  value       = var.deploy_labelstudio ? module.labelstudio[0].ingress_url : null
+}
+
+output "labelstudio_kubectl_commands" {
+  description = "Useful kubectl commands for Label Studio management"
+  value       = var.deploy_labelstudio ? module.labelstudio[0].kubectl_commands : null
+}
+
+output "labelstudio_helm_commands" {
+  description = "Useful Helm commands for Label Studio management"
+  value       = var.deploy_labelstudio ? module.labelstudio[0].helm_commands : null
+}
